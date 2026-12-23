@@ -1,0 +1,6 @@
+{
+  "name": "هجلة عرفة التجاري",
+  "description": "الكتالوج والمنيو الإلكتروني لمركز هجلة عرفة التجاري لعرض المنتجات والأسعار بالجنيه السوداني.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
