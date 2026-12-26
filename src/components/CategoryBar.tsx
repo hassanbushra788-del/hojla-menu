@@ -1,27 +1,25 @@
 import { useEffect, useRef } from 'react';
-import { Search } from 'lucide-react';
+import { getCategoryDisplayName } from '../lib/format';
 
 export const ALL_CATEGORY_ID = '__all__';
 
 interface CategoryBarProps {
   categories: string[];
-  selectedCategory: string;
+  activeCategory: string;
   onSelectCategory: (category: string) => void;
   isLoading: boolean;
-  onFocusSearch: () => void;
 }
 
 export function CategoryBar({
   categories,
-  selectedCategory,
+  activeCategory,
   onSelectCategory,
   isLoading,
-  onFocusSearch,
 }: CategoryBarProps) {
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   useEffect(() => {
-    const activeButton = buttonRefs.current.get(selectedCategory);
+    const activeButton = buttonRefs.current.get(activeCategory);
     if (activeButton) {
       activeButton.scrollIntoView({
         behavior: 'smooth',
@@ -29,7 +27,7 @@ export function CategoryBar({
         inline: 'center',
       });
     }
-  }, [selectedCategory]);
+  }, [activeCategory]);
 
   const setButtonRef = (key: string) => (el: HTMLButtonElement | null) => {
     if (el) {
@@ -41,17 +39,17 @@ export function CategoryBar({
 
   return (
     <nav
-      aria-label="أقسام المنتجات"
-      className="sticky top-0 z-30 h-[56px] border-b border-[#E4E7E3] bg-white/92 backdrop-blur-md"
+      aria-label="أقسام المنيو"
+      className="sticky top-0 z-30 h-[58px] border-b border-[rgba(212,175,55,0.18)] bg-[#0D0D0D]/92 backdrop-blur-md"
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
-        <div className="no-scrollbar flex h-full flex-1 items-center gap-2 overflow-x-auto scroll-smooth snap-x py-1.5">
+      <div className="mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+        <div className="no-scrollbar flex h-full flex-1 items-center gap-2 overflow-x-auto scroll-smooth snap-x py-2">
           {isLoading ? (
             <>
-              <div className="h-9 w-16 shrink-0 animate-pulse rounded-lg bg-[#EAECE8]" />
-              <div className="h-9 w-24 shrink-0 animate-pulse rounded-lg bg-[#EAECE8]" />
-              <div className="h-9 w-20 shrink-0 animate-pulse rounded-lg bg-[#EAECE8]" />
-              <div className="h-9 w-28 shrink-0 animate-pulse rounded-lg bg-[#EAECE8]" />
+              <div className="animate-skeleton h-9 w-16 shrink-0 rounded-xl bg-[#1F1F1D]" />
+              <div className="animate-skeleton h-9 w-24 shrink-0 rounded-xl bg-[#1F1F1D]" />
+              <div className="animate-skeleton h-9 w-24 shrink-0 rounded-xl bg-[#1F1F1D]" />
+              <div className="animate-skeleton h-9 w-20 shrink-0 rounded-xl bg-[#1F1F1D]" />
             </>
           ) : (
             <>
@@ -59,47 +57,38 @@ export function CategoryBar({
                 ref={setButtonRef(ALL_CATEGORY_ID)}
                 type="button"
                 onClick={() => onSelectCategory(ALL_CATEGORY_ID)}
-                aria-pressed={selectedCategory === ALL_CATEGORY_ID}
-                className={`font-display snap-start shrink-0 whitespace-nowrap min-h-[38px] rounded-lg px-4 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C88A0E] ${
-                  selectedCategory === ALL_CATEGORY_ID
-                    ? 'bg-[#0E2722] text-white shadow-sm'
-                    : 'bg-[#F3F5F2] text-[#35403C] hover:bg-[#E8ECE7] hover:text-[#0E2722]'
+                aria-pressed={activeCategory === ALL_CATEGORY_ID}
+                className={`font-display snap-start shrink-0 whitespace-nowrap min-h-[38px] rounded-xl px-4 text-sm font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C96A] ${
+                  activeCategory === ALL_CATEGORY_ID
+                    ? 'bg-[#D4AF37] text-[#0D0D0D] shadow-[0_6px_18px_-8px_rgba(212,175,55,0.65)] hover:bg-[#E8C96A]'
+                    : 'border border-[rgba(212,175,55,0.18)] bg-[#171717] text-[#F5F5F0]/85 hover:border-[#D4AF37]/45 hover:text-[#E8C96A]'
                 }`}
               >
                 الكل
               </button>
-              {categories.map((categoryName) => {
-                const isActive = selectedCategory === categoryName;
+              {categories.map((categoryKey) => {
+                const isActive = activeCategory === categoryKey;
+                const displayLabel = getCategoryDisplayName(categoryKey);
                 return (
                   <button
-                    key={categoryName}
-                    ref={setButtonRef(categoryName)}
+                    key={categoryKey}
+                    ref={setButtonRef(categoryKey)}
                     type="button"
-                    onClick={() => onSelectCategory(categoryName)}
+                    onClick={() => onSelectCategory(categoryKey)}
                     aria-pressed={isActive}
-                    className={`font-display snap-start shrink-0 whitespace-nowrap min-h-[38px] rounded-lg px-4 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C88A0E] ${
+                    className={`font-display snap-start shrink-0 whitespace-nowrap min-h-[38px] rounded-xl px-4 text-sm font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C96A] ${
                       isActive
-                        ? 'bg-[#0E2722] text-white shadow-sm'
-                        : 'bg-[#F3F5F2] text-[#35403C] hover:bg-[#E8ECE7] hover:text-[#0E2722]'
+                        ? 'bg-[#D4AF37] text-[#0D0D0D] shadow-[0_6px_18px_-8px_rgba(212,175,55,0.65)] hover:bg-[#E8C96A]'
+                        : 'border border-[rgba(212,175,55,0.18)] bg-[#171717] text-[#F5F5F0]/85 hover:border-[#D4AF37]/45 hover:text-[#E8C96A]'
                     }`}
                   >
-                    {categoryName}
+                    {displayLabel}
                   </button>
                 );
               })}
             </>
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={onFocusSearch}
-          aria-label="الانتقال إلى البحث"
-          title="بحث"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7E3] bg-[#F7F8F6] text-[#0E2722] transition-colors duration-150 hover:border-[#C88A0E]/50 hover:bg-[#FDF4DC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C88A0E]"
-        >
-          <Search className="h-[18px] w-[18px]" strokeWidth={2} />
-        </button>
       </div>
     </nav>
   );

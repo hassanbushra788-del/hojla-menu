@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Package } from 'lucide-react';
+import { UtensilsCrossed } from 'lucide-react';
 import { isValidImageUrl } from '../lib/format';
 
 interface ProductImageProps {
@@ -8,7 +8,6 @@ interface ProductImageProps {
   className?: string;
   imgClassName?: string;
   compact?: boolean;
-  unavailable?: boolean;
 }
 
 export function ProductImage({
@@ -17,7 +16,6 @@ export function ProductImage({
   className = '',
   imgClassName = '',
   compact = false,
-  unavailable = false,
 }: ProductImageProps) {
   const validSrc = isValidImageUrl(src) ? src.trim() : null;
   const [hasError, setHasError] = useState(false);
@@ -31,39 +29,32 @@ export function ProductImage({
   const showFallback = !validSrc || hasError;
 
   return (
-    <div
-      className={`relative overflow-hidden bg-[#F1F3F0] ${className}`}
-    >
+    <div className={`relative overflow-hidden bg-[#121210] ${className}`}>
       {showFallback ? (
         <div
-          className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F4F5F2] via-[#EFF2EE] to-[#E6EAE4] text-[#0E2722]/40 ${
-            unavailable ? 'grayscale' : ''
-          }`}
+          className="relative flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_35%,rgba(212,175,55,0.12),rgba(23,23,23,0.96)_68%,#0D0D0D_100%)]"
           role="img"
           aria-label={alt}
         >
-          <div className="pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden="true">
-            <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="hat-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#0E2722" strokeWidth="0.7" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#hat-grid)" />
-            </svg>
-          </div>
+          {/* Subtle luxury corner hairline frame */}
           <div
-            className={`relative flex items-center justify-center rounded-xl border border-[#C88A0E]/20 bg-white/80 shadow-xs ${
+            className={`pointer-events-none absolute rounded-lg border border-[#D4AF37]/15 ${
+              compact ? 'inset-2' : 'inset-3 sm:inset-3.5'
+            }`}
+            aria-hidden="true"
+          />
+          <div
+            className={`relative flex items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#0D0D0D]/80 ${
               compact ? 'h-11 w-11' : 'h-11 w-11 sm:h-14 sm:w-14'
             }`}
           >
-            <Package
-              className={compact ? 'h-5 w-5 text-[#C88A0E]' : 'h-5 w-5 sm:h-6 sm:w-6 text-[#C88A0E]'}
-              strokeWidth={1.6}
+            <UtensilsCrossed
+              className={compact ? 'h-5 w-5 text-[#D4AF37]' : 'h-5 w-5 sm:h-6 sm:w-6 text-[#D4AF37]'}
+              strokeWidth={1.5}
             />
           </div>
           {!compact && (
-            <span className="font-display relative mt-2.5 hidden sm:inline text-[11px] font-semibold tracking-wide text-[#586460]">
+            <span className="font-display relative mt-2.5 hidden sm:inline text-[11px] font-semibold tracking-wide text-[#D4AF37]/75">
               هجلة عرفة التجاري
             </span>
           )}
@@ -72,7 +63,7 @@ export function ProductImage({
         <>
           {!loaded && (
             <div
-              className="absolute inset-0 animate-pulse bg-[#EAECE8]"
+              className="animate-skeleton absolute inset-0 bg-[#201E19]"
               aria-hidden="true"
             />
           )}
@@ -84,9 +75,9 @@ export function ProductImage({
             referrerPolicy="no-referrer"
             onLoad={() => setLoaded(true)}
             onError={() => setHasError(true)}
-            className={`h-full w-full object-cover transition-opacity duration-200 ${
+            className={`h-full w-full object-cover transition-all duration-300 ease-out ${
               loaded ? 'opacity-100' : 'opacity-0'
-            } ${unavailable ? 'grayscale-[0.65]' : ''} ${imgClassName}`}
+            } ${imgClassName}`}
           />
         </>
       )}
