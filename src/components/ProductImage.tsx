@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { UtensilsCrossed } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { isValidImageUrl } from '../lib/format';
 
 interface ProductImageProps {
@@ -48,7 +48,7 @@ export function ProductImage({
               compact ? 'h-11 w-11' : 'h-11 w-11 sm:h-14 sm:w-14'
             }`}
           >
-            <UtensilsCrossed
+            <Package
               className={compact ? 'h-5 w-5 text-[#D4AF37]' : 'h-5 w-5 sm:h-6 sm:w-6 text-[#D4AF37]'}
               strokeWidth={1.5}
             />

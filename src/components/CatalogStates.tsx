@@ -12,10 +12,6 @@ export function CatalogSkeleton() {
   const placeholders = Array.from({ length: 8 });
   return (
     <div aria-busy="true" aria-label="جاري تحميل الأصناف...">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="animate-skeleton h-6 w-36 rounded-md bg-[#1F1F1C]" />
-        <div className="animate-skeleton h-4 w-16 rounded-md bg-[#1A1A18]" />
-      </div>
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
         {placeholders.map((_, index) => (
           <div

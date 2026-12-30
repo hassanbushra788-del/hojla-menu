@@ -7,6 +7,4 @@ export interface MenuItem {
   image_url: string | null;
 }
 
-export type ItemBadge = 'الأكثر مبيعاً' | null;
-
 export type CatalogStatus = 'loading' | 'ready' | 'error';
