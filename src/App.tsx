@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   CatalogSkeleton,
   ConnectionErrorState,
@@ -8,78 +8,83 @@ import {
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ProductCard } from './components/ProductCard';
+import { MENU_ITEMS_QUERY_KEY, useMenuRealtime } from './hooks/useMenuRealtime';
 import { supabase } from './lib/supabase';
-import type { CatalogStatus, MenuItem } from './types/catalog';
+import type { MenuItem } from './types/catalog';
+
+class CatalogQueryError extends Error {
+  info: CatalogErrorInfo;
+
+  constructor(info: CatalogErrorInfo) {
+    super(info.message);
+    this.name = 'CatalogQueryError';
+    this.info = info;
+  }
+}
+
+async function fetchMenuItems(): Promise<MenuItem[]> {
+  const { data, error, status, statusText } = await supabase
+    .schema('public')
+    .from('menu_items')
+    .select('id, name, description, price, category, image_url')
+    .eq('is_available', true)
+    .order('id', { ascending: true });
+
+  if (error) {
+    throw new CatalogQueryError({
+      status: status || null,
+      statusText: statusText || null,
+      code: error.code || null,
+      message: error.message || 'Unknown database error',
+      hint: error.hint || null,
+    });
+  }
+
+  return (data ?? []) as MenuItem[];
+}
 
 export default function App() {
-  const [status, setStatus] = useState<CatalogStatus>('loading');
-  const [errorInfo, setErrorInfo] = useState<CatalogErrorInfo | null>(null);
-  const [items, setItems] = useState<MenuItem[]>([]);
+  const {
+    data: items = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<MenuItem[], CatalogQueryError | Error>({
+    queryKey: MENU_ITEMS_QUERY_KEY,
+    queryFn: fetchMenuItems,
+  });
 
-  const loadCatalog = useCallback(async () => {
-    setStatus('loading');
-    setErrorInfo(null);
+  useMenuRealtime();
 
-    try {
-      const { data, error, status: httpStatus, statusText } = await supabase
-        .schema('public')
-        .from('menu_items')
-        .select('id, name, description, price, category, image_url')
-        .eq('is_available', true)
-        .order('id', { ascending: true });
-
-      if (error) {
-        setErrorInfo({
-          status: httpStatus || null,
-          statusText: statusText || null,
-          code: error.code || null,
-          message: error.message || 'Unknown database error',
-          hint: error.hint || null,
-        });
-        setStatus('error');
-        return;
-      }
-
-      setItems((data ?? []) as MenuItem[]);
-      setStatus('ready');
-    } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : typeof err === 'object' && err !== null && 'message' in err
-            ? String((err as { message: unknown }).message)
-            : 'Unknown database error';
-      setErrorInfo({
-        status: null,
-        statusText: null,
-        code: null,
-        message: msg,
-        hint: null,
-      });
-      setStatus('error');
-    }
-  }, []);
-
-  useEffect(() => {
-    loadCatalog();
-  }, [loadCatalog]);
+  const errorInfo: CatalogErrorInfo | null = isError
+    ? error instanceof CatalogQueryError
+      ? error.info
+      : {
+          status: null,
+          statusText: null,
+          code: null,
+          message: error?.message || 'Unknown database error',
+          hint: null,
+        }
+    : null;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0D0D0D] text-[#F5F5F0]">
       <Header />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-        {status === 'loading' && <CatalogSkeleton />}
+        {isLoading && <CatalogSkeleton />}
 
-        {status === 'error' && errorInfo && (
-          <ConnectionErrorState error={errorInfo} onRetry={loadCatalog} />
+        {isError && errorInfo && (
+          <ConnectionErrorState error={errorInfo} onRetry={() => void refetch()} />
         )}
 
-        {status === 'ready' && items.length === 0 && (
-          <EmptyCatalogState onRefresh={loadCatalog} />
+        {!isLoading && !isError && items.length === 0 && (
+          <EmptyCatalogState onRefresh={() => void refetch()} />
         )}
 
-        {status === 'ready' && items.length > 0 && (
+        {!isLoading && !isError && items.length > 0 && (
           <section aria-label="الأصناف" className="animate-fade-in-up">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
               {items.map((item) => (
