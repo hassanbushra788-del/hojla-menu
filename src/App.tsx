@@ -53,6 +53,12 @@ export default function App() {
   } = useQuery<MenuItem[], CatalogQueryError | Error>({
     queryKey: MENU_ITEMS_QUERY_KEY,
     queryFn: fetchMenuItems,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    // Fallback automatic refetch every 3s while the menu is open (cleared automatically on unmount)
+    refetchInterval: 3000,
+    refetchIntervalInBackground: false,
   });
 
   useMenuRealtime();

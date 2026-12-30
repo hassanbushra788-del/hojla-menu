@@ -113,7 +113,10 @@ export function useMenuRealtime() {
       invalidateTimer = window.setTimeout(() => {
         invalidateTimer = null;
         if (!disposed) {
-          void queryClient.invalidateQueries({ queryKey: MENU_ITEMS_QUERY_KEY });
+          void queryClient.invalidateQueries({
+            queryKey: MENU_ITEMS_QUERY_KEY,
+            refetchType: 'active',
+          });
         }
       }, INVALIDATE_DEBOUNCE_MS);
     };
@@ -189,35 +192,42 @@ export function useMenuRealtime() {
             { event: '*', schema: 'public', table: 'menu_items' },
             (payload) => {
               if (disposed) return;
+              console.info('[Realtime] menu_items event:', payload.eventType, payload);
               // Instant cache update for zero-latency UI reflection
               queryClient.setQueryData<MenuItem[]>(MENU_ITEMS_QUERY_KEY, (prev) =>
                 applyRealtimeItemChange(prev, payload)
               );
-              // Authoritative background refetch to stay strictly in sync with DB
+              // Authoritative active refetch to stay strictly in sync with DB
               scheduleMenuInvalidate();
             }
-          )
-          .subscribe((status) => {
-            if (disposed || menuChannel !== channel) return;
+          );
 
-            if (status === 'SUBSCRIBED') {
-              reconnectAttempt = 0;
-              clearReconnectTimer();
-              if (hasSubscribedOnce) {
-                // Catch up on any events missed while disconnected
-                void queryClient.invalidateQueries({ queryKey: MENU_ITEMS_QUERY_KEY });
-              }
-              hasSubscribedOnce = true;
-            } else if (
-              status === 'CHANNEL_ERROR' ||
-              status === 'TIMED_OUT' ||
-              status === 'CLOSED'
-            ) {
-              scheduleReconnect();
-            }
-          });
-
+        // Assign before subscribe so synchronous status callbacks recognize this active channel
         menuChannel = channel;
+
+        channel.subscribe((status, err) => {
+          if (disposed || menuChannel !== channel) return;
+          console.info('[Realtime] menu_items status:', status, err?.message ?? '');
+
+          if (status === 'SUBSCRIBED') {
+            reconnectAttempt = 0;
+            clearReconnectTimer();
+            if (hasSubscribedOnce) {
+              // Catch up on any events missed while disconnected
+              void queryClient.invalidateQueries({
+                queryKey: MENU_ITEMS_QUERY_KEY,
+                refetchType: 'active',
+              });
+            }
+            hasSubscribedOnce = true;
+          } else if (
+            status === 'CHANNEL_ERROR' ||
+            status === 'TIMED_OUT' ||
+            status === 'CLOSED'
+          ) {
+            scheduleReconnect();
+          }
+        });
       } finally {
         isReconnecting = false;
       }
